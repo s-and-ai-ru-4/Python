@@ -1,65 +1,54 @@
-def octal_to_hex(octal: str) -> str:
-    """
-    Convert an Octal number to Hexadecimal number.
-    For more information: https://en.wikipedia.org/wiki/Octal
+from __future__ import annotations
 
-    >>> octal_to_hex("100")
+import doctest
+
+
+def octal_to_hexadecimal(octal_value: str | int) -> str:
+    """Convert an octal number (string or integer) to a hexadecimal string.
+
+    >>> octal_to_hexadecimal("10")
+    '0x8'
+    >>> octal_to_hexadecimal("777")
+    '0x1ff'
+    >>> octal_to_hexadecimal("0o17")
+    '0xf'
+    >>> octal_to_hexadecimal("-0o10")
+    '-0x8'
+    >>> octal_to_hexadecimal(64)
     '0x40'
-    >>> octal_to_hex("235")
-    '0x9D'
-    >>> octal_to_hex(17)
+    >>> octal_to_hexadecimal("")
     Traceback (most recent call last):
         ...
-    TypeError: Expected a string as input
-    >>> octal_to_hex("Av")
+    ValueError: Octal input cannot be empty
+    >>> octal_to_hexadecimal("89")
     Traceback (most recent call last):
         ...
-    ValueError: Not a Valid Octal Number
-    >>> octal_to_hex("")
-    Traceback (most recent call last):
-        ...
-    ValueError: Empty string was passed to the function
+    ValueError: Invalid octal digit in '89'
     """
+    if isinstance(octal_value, int):
+        if isinstance(octal_value, bool):
+            raise TypeError("Boolean is not a valid octal value")
+        return hex(octal_value)
 
-    if not isinstance(octal, str):
-        raise TypeError("Expected a string as input")
-    if octal.startswith("0o"):
-        octal = octal[2:]
-    if octal == "":
-        raise ValueError("Empty string was passed to the function")
-    if any(char not in "01234567" for char in octal):
-        raise ValueError("Not a Valid Octal Number")
+    cleaned = octal_value.strip()
+    if not cleaned:
+        raise ValueError("Octal input cannot be empty")
 
-    decimal = 0
-    for char in octal:
-        decimal <<= 3
-        decimal |= int(char)
+    negative = False
+    if cleaned[0] in "+-":
+        negative = cleaned[0] == "-"
+        cleaned = cleaned[1:].strip()
 
-    hex_char = "0123456789ABCDEF"
+    if cleaned.lower().startswith("0o"):
+        cleaned = cleaned[2:]
 
-    revhex = ""
-    while decimal:
-        revhex += hex_char[decimal & 15]
-        decimal >>= 4
+    if not cleaned or not all(ch in "01234567" for ch in cleaned):
+        raise ValueError(f"Invalid octal digit in '{octal_value}'")
 
-    return "0x" + revhex[::-1]
+    decimal_value = int(cleaned, 8)
+    signed_value = -decimal_value if negative else decimal_value
+    return hex(signed_value)
 
 
 if __name__ == "__main__":
-    import doctest
-
     doctest.testmod()
-
-    nums = ["030", "100", "247", "235", "007"]
-
-    ## Main Tests
-
-    for num in nums:
-        hexadecimal = octal_to_hex(num)
-        expected = "0x" + hex(int(num, 8))[2:].upper()
-
-        assert hexadecimal == expected
-
-        print(f"Hex of '0o{num}' is: {hexadecimal}")
-        print(f"Expected was: {expected}")
-        print("---")
