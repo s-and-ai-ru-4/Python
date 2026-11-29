@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import doctest
+
 ELECTRON_CHARGE = 1.6021e-19  # units = C
 
 
@@ -8,12 +10,14 @@ def electric_conductivity(
     electron_conc: float,
     mobility: float,
 ) -> tuple[str, float]:
-    """
+    """Calculate any one of conductivity, electron concentration, or mobility.
+
     This function can calculate any one of the three -
     1. Conductivity
     2. Electron Concentration
     3. Electron Mobility
-    This is calculated from the other two provided values
+    This is calculated from the other two provided values.
+
     Examples -
     >>> electric_conductivity(conductivity=25, electron_conc=100, mobility=0)
     ('mobility', 1.5604519068722301e+18)
@@ -51,23 +55,11 @@ def electric_conductivity(
     if mobility < 0:
         raise ValueError("mobility cannot be negative")
     if conductivity == 0:
-        return (
-            "conductivity",
-            mobility * electron_conc * ELECTRON_CHARGE,
-        )
-    elif electron_conc == 0:
-        return (
-            "electron_conc",
-            conductivity / (mobility * ELECTRON_CHARGE),
-        )
-    else:
-        return (
-            "mobility",
-            conductivity / (electron_conc * ELECTRON_CHARGE),
-        )
+        return ("conductivity", mobility * electron_conc * ELECTRON_CHARGE)
+    if electron_conc == 0:
+        return ("electron_conc", conductivity / (mobility * ELECTRON_CHARGE))
+    return ("mobility", conductivity / (electron_conc * ELECTRON_CHARGE))
 
 
 if __name__ == "__main__":
-    import doctest
-
     doctest.testmod()
