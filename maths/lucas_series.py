@@ -18,6 +18,8 @@ def recursive_lucas_number(n_th_number: int) -> int:
     Traceback (most recent call last):
         ...
     TypeError: recursive_lucas_number accepts only integer arguments.
+
+    Time Complexity: O(phi^n) exponential where phi = (1 + sqrt(5)) / 2, due to overlapping subproblem calls; verified in work/R23-T043/bench.py for n = 5..30.
     """
     if not isinstance(n_th_number, int):
         raise TypeError("recursive_lucas_number accepts only integer arguments.")
@@ -46,6 +48,8 @@ def dynamic_lucas_number(n_th_number: int) -> int:
     Traceback (most recent call last):
         ...
     TypeError: dynamic_lucas_number accepts only integer arguments.
+
+    Time Complexity: O(n) linear time and O(n) space for tabulation, verified in work/R23-T043/bench.py for n = 5..30.
     """
     if not isinstance(n_th_number, int):
         raise TypeError("dynamic_lucas_number accepts only integer arguments.")
