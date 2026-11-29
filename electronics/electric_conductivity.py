@@ -1,4 +1,39 @@
+"""
+Electrical conductivity (sigma) from carrier number density, charge, and mobility.
+
+Formula:
+    sigma = n * q * mu
+
+Where:
+    - sigma: electrical conductivity in siemens per meter (S/m)
+    - n: charge carrier number density in carriers per cubic meter (1/m^3 or m^-3)
+    - q: carrier charge magnitude in coulombs (C)
+    - mu: carrier mobility in square meters per volt-second (m^2/(V*s))
+
+Reference:
+    https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity
+"""
+
 from __future__ import annotations
+
+"""Electrical conductivity calculations using sigma = n * q * mu.
+
+Summary:
+    Electrical conductivity (sigma) relates charge carrier concentration (n),
+    elementary charge magnitude (q = 1.6021e-19 C), and carrier mobility (mu)
+    through sigma = n * q * mu. Passing 0 for one parameter solves for that
+    quantity from the remaining two provided values.
+
+Quantities and units:
+    - conductivity (sigma): siemens per meter (S/m) in SI units (passed as float)
+    - electron_conc (n): carrier number density per unit volume (m^-3 in SI units)
+    - mobility (mu): carrier drift mobility (m^2/(V*s) in SI units)
+    - ELECTRON_CHARGE (q): elementary charge constant in coulombs (C)
+
+Reference:
+    https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity
+"""
+
 
 ELECTRON_CHARGE = 1.6021e-19  # units = C
 

@@ -19,6 +19,14 @@ def octal_to_hex(octal: str) -> str:
     Traceback (most recent call last):
         ...
     ValueError: Empty string was passed to the function
+    >>> octal_to_hex('0010')
+    '0x8'
+    >>> octal_to_hex('0o17')
+    '0xF'
+    >>> octal_to_hex('8')
+    Traceback (most recent call last):
+        ...
+    ValueError: Not a Valid Octal Number
     """
 
     if not isinstance(octal, str):
