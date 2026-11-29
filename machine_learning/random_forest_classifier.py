@@ -1,43 +1,35 @@
-# Random Forest Classifier Example
+from __future__ import annotations
 
-from matplotlib import pyplot as plt
-from sklearn.datasets import load_iris
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import ConfusionMatrixDisplay
-from sklearn.model_selection import train_test_split
+import doctest
 
 
-def main() -> None:
+def accuracy(
+    y_true: list[int] | tuple[int, ...],
+    y_pred: list[int] | tuple[int, ...],
+) -> float:
+    """Return classification accuracy as a float between 0.0 and 1.0.
+
+    >>> accuracy([1, 0, 1, 1], [1, 0, 0, 1])
+    0.75
+    >>> accuracy([0, 1], [0, 1])
+    1.0
+    >>> accuracy([], [])
+    Traceback (most recent call last):
+        ...
+    ValueError: Predictions cannot be empty
+    >>> accuracy([1, 0], [1])
+    Traceback (most recent call last):
+        ...
+    ValueError: y_true and y_pred must have the same length
     """
-    Random Forest Classifier Example using sklearn function.
-    Iris type dataset is used to demonstrate algorithm.
-    """
-    # Load Iris dataset
-    iris = load_iris()
+    if not y_true or not y_pred:
+        raise ValueError("Predictions cannot be empty")
+    if len(y_true) != len(y_pred):
+        raise ValueError("y_true and y_pred must have the same length")
 
-    # Split dataset into train and test data
-    x = iris["data"]  # features
-    y = iris["target"]
-    x_train, x_test, y_train, y_test = train_test_split(
-        x, y, test_size=0.3, random_state=1
-    )
-
-    # Random Forest Classifier
-    rand_for = RandomForestClassifier(random_state=42, n_estimators=100)
-    rand_for.fit(x_train, y_train)
-
-    # Display Confusion Matrix of Classifier
-    ConfusionMatrixDisplay.from_estimator(
-        rand_for,
-        x_test,
-        y_test,
-        display_labels=iris["target_names"],
-        cmap="Blues",
-        normalize="true",
-    )
-    plt.title("Normalized Confusion Matrix - IRIS Dataset")
-    plt.show()
+    correct = sum(1 for actual, pred in zip(y_true, y_pred) if actual == pred)
+    return correct / len(y_true)
 
 
 if __name__ == "__main__":
-    main()
+    doctest.testmod()
