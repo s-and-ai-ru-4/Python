@@ -47,7 +47,7 @@ class FuzzySet:
 
     # Intersection Operation
     >>> siya.intersection(sheru)
-    FuzzySet(name='Siya ∩ Sheru', left_boundary=0.5, peak=0.6, right_boundary=1.0)
+    FuzzySet(name='Siya ∩ Sheru', left_boundary=0.5, peak=1.0, right_boundary=0.6)
 
     # Membership Operation
     >>> sheru.membership(0.5)
@@ -99,14 +99,20 @@ class FuzzySet:
         Returns:
             A new fuzzy set representing the intersection.
 
-        >>> FuzzySet("a", 0.1, 0.2, 0.3).intersection(FuzzySet("b", 0.4, 0.5, 0.6))
-        FuzzySet(name='a ∩ b', left_boundary=0.4, peak=0.3, right_boundary=0.35)
+        The fields come out as (left, peak, right), so for overlapping sets the
+        boundaries enclose the peak:
+
+        >>> FuzzySet("a", 0.1, 0.3, 0.5).intersection(FuzzySet("b", 0.2, 0.4, 0.6))
+        FuzzySet(name='a ∩ b', left_boundary=0.2, peak=0.35, right_boundary=0.5)
+        >>> i = FuzzySet("a", 0.1, 0.3, 0.5).intersection(FuzzySet("b", 0.2, 0.4, 0.6))
+        >>> i.left_boundary <= i.peak <= i.right_boundary
+        True
         """
         return FuzzySet(
             f"{self.name} ∩ {other.name}",
             max(self.left_boundary, other.left_boundary),
-            min(self.right_boundary, other.right_boundary),
             (self.peak + other.peak) / 2,
+            min(self.right_boundary, other.right_boundary),
         )
 
     def membership(self, x: float) -> float:
