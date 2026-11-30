@@ -1,3 +1,5 @@
+"""Image conversion helpers and binary morphological dilation."""
+
 from pathlib import Path
 
 import numpy as np
@@ -5,8 +7,8 @@ from PIL import Image
 
 
 def rgb_to_gray(rgb: np.ndarray) -> np.ndarray:
-    """
-    Return gray image from rgb image
+    """Convert an RGB image to grayscale.
+
     >>> rgb_to_gray(np.array([[[127, 255, 0]]]))
     array([[187.6453]])
     >>> rgb_to_gray(np.array([[[0, 0, 0]]]))
@@ -21,8 +23,8 @@ def rgb_to_gray(rgb: np.ndarray) -> np.ndarray:
 
 
 def gray_to_binary(gray: np.ndarray) -> np.ndarray:
-    """
-    Return binary image from gray image
+    """Convert a grayscale image to a binary image.
+
     >>> gray_to_binary(np.array([[127, 255, 0]]))
     array([[False,  True, False]])
     >>> gray_to_binary(np.array([[0]]))
@@ -38,8 +40,8 @@ def gray_to_binary(gray: np.ndarray) -> np.ndarray:
 
 
 def dilation(image: np.ndarray, kernel: np.ndarray) -> np.ndarray:
-    """
-    Return dilated image
+    """Dilate a binary image with a structuring element.
+
     >>> dilation(np.array([[True, False, True]]), np.array([[0, 1, 0]]))
     array([[False, False, False]])
     >>> dilation(np.array([[False, False, True]]), np.array([[1, 0, 1]]))
@@ -47,7 +49,7 @@ def dilation(image: np.ndarray, kernel: np.ndarray) -> np.ndarray:
     """
     output = np.zeros_like(image)
     image_padded = np.zeros(
-        (image.shape[0] + kernel.shape[0] - 1, image.shape[1] + kernel.shape[1] - 1)
+        (image.shape[0] + kernel.shape[0] - 1, image.shape[1] + kernel.shape[1] - 1),
     )
 
     # Copy image to padded image
