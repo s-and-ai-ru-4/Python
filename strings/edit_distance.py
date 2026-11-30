@@ -28,7 +28,41 @@ def edit_distance(source: str, target: str) -> int:
     5
     >>> edit_distance("lstring", "lsstring")
     1
+
+    Both strings empty, and identical strings, have distance 0:
+
+    >>> edit_distance("", "")
+    0
+    >>> edit_distance("abc", "abc")
+    0
+
+    The distance is symmetric, ``d(a, b) == d(b, a)``:
+
+    >>> edit_distance("kitten", "sitting")
+    3
+    >>> edit_distance("sitting", "kitten")
+    3
+    >>> edit_distance("", "abc") == edit_distance("abc", "")
+    True
+
+    Only strings are accepted:
+
+    >>> edit_distance(123, "123")
+    Traceback (most recent call last):
+        ...
+    TypeError: edit_distance() takes two strings as input, got int and str
+    >>> edit_distance("123", None)
+    Traceback (most recent call last):
+        ...
+    TypeError: edit_distance() takes two strings as input, got str and NoneType
     """
+    if not (isinstance(source, str) and isinstance(target, str)):
+        msg = (
+            "edit_distance() takes two strings as input, "
+            f"got {type(source).__name__} and {type(target).__name__}"
+        )
+        raise TypeError(msg)
+
     if len(source) == 0:
         return len(target)
     elif len(target) == 0:
