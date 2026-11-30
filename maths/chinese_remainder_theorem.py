@@ -24,6 +24,22 @@ def extended_euclid(a: int, b: int) -> tuple[int, int]:
     >>> extended_euclid(7, 5)
     (-2, 3)
 
+    Intermediate results of the recursion for extended_euclid(10, 6): the calls
+    are (10, 6) -> (6, 4) -> (4, 2) -> (2, 0), and the results come back as
+
+    >>> extended_euclid(2, 0)
+    (1, 0)
+    >>> extended_euclid(4, 2)
+    (0, 1)
+    >>> extended_euclid(6, 4)
+    (1, -1)
+
+    The returned pair (x, y) satisfies a*x + b*y == gcd(a, b):
+
+    >>> x, y = extended_euclid(10, 6)
+    >>> 10 * x + 6 * y
+    2
+
     """
     if b == 0:
         return (1, 0)
@@ -44,6 +60,22 @@ def chinese_remainder_theorem(n1: int, r1: int, n2: int, r2: int) -> int:
 
     >>> chinese_remainder_theorem(6,1,4,3)
     14
+
+    The moduli must be coprime. For non-coprime moduli (gcd(6, 4) = 2) the result
+    does NOT satisfy the congruences: 14 % 6 == 2 and 14 % 4 == 2, not 1 and 3,
+    although a solution (7) exists. This is documented behaviour, not a feature.
+
+    >>> n = chinese_remainder_theorem(6, 1, 4, 3)
+    >>> (n % 6, n % 4)
+    (2, 2)
+    >>> 7 % 6, 7 % 4
+    (1, 3)
+
+    For coprime moduli both congruences hold:
+
+    >>> n = chinese_remainder_theorem(5, 1, 7, 3)
+    >>> (n % 5, n % 7)
+    (1, 3)
 
     """
     (x, y) = extended_euclid(n1, n2)
