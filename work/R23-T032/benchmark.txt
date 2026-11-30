@@ -1,0 +1,11 @@
+input                                     frac_knapsack (us)  fractional_knapsack (us)
+classic 60/100/120                                      0.52                      0.49
+capacity 10                                             0.60                      0.54
+capacity 8                                              0.60                      0.53
+zero capacity                                           0.53                      0.49
+capacity > total weight                                 0.56                      0.54
+negative capacity                                       0.52                      0.49
+single item exactly fits                                0.37                      0.33
+equal ratios                                            0.46                      0.42
+float weights                                           0.67                      0.61
+random n=1000                                          90.85                     78.32
