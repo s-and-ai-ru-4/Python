@@ -1,0 +1,8 @@
+break data_structures/binary_tree/binary_tree_node_sum.py:62
+commands 1
+silent
+print("ENTER depth_first_search: node =", node.value if node else None)
+continue
+end
+continue
+quit

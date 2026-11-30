@@ -59,6 +59,30 @@ class BinaryTreeNodeSum:
         self.tree = tree
 
     def depth_first_search(self, node: Node | None) -> int:
+        """
+        Return the sum of all node values in the subtree rooted at ``node``.
+
+        An empty subtree (``None``) contributes 0:
+
+        >>> BinaryTreeNodeSum(Node(0)).depth_first_search(None)
+        0
+
+        A single node is just its own value:
+
+        >>> sum(BinaryTreeNodeSum(Node(7)))
+        7
+
+        Negative values are summed like any other value:
+
+        >>> root = Node(-1)
+        >>> root.left = Node(-2)
+        >>> root.right = Node(-3)
+        >>> sum(BinaryTreeNodeSum(root))
+        -6
+        >>> root.right.left = Node(10)
+        >>> sum(BinaryTreeNodeSum(root))
+        4
+        """
         if node is None:
             return 0
         return node.value + (
