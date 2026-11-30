@@ -120,6 +120,28 @@ def are_collinear(a: Point3d, b: Point3d, c: Point3d, accuracy: int = 10) -> boo
     ...               (-3.546599383667157, -4.630005261513976, 3.208784032924246),
     ...               (-2.564606140206386, 3.937845170672183, 7))
     False
+
+    Boundary cases: a point that is off the line by only 1e-9 is "collinear" when
+    the cross vector is rounded to 8 decimals or fewer, but not at 9 or more.
+
+    >>> are_collinear((0, 0, 0), (1, 1, 1), (2, 2, 2 + 1e-9), accuracy=8)
+    True
+    >>> are_collinear((0, 0, 0), (1, 1, 1), (2, 2, 2 + 1e-9), accuracy=9)
+    False
+    >>> are_collinear((0, 0, 0), (1, 1, 1), (2, 2, 2 + 1e-9))  # default accuracy=10
+    False
+
+    A larger offset (1e-4) is already detected at accuracy 4, but not at 3.
+
+    >>> are_collinear((0, 0, 0), (1, 1, 1), (2, 2, 2 + 1e-4), accuracy=3)
+    True
+    >>> are_collinear((0, 0, 0), (1, 1, 1), (2, 2, 2 + 1e-4), accuracy=4)
+    False
+
+    Coinciding points are always collinear:
+
+    >>> are_collinear((1, 2, 3), (1, 2, 3), (1, 2, 3))
+    True
     """
     ab = create_vector(a, b)
     ac = create_vector(a, c)
