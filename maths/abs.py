@@ -73,7 +73,21 @@ def abs_max_sort(x: list[int]) -> int:
 
 def test_abs_val() -> None:
     """
-    >>> test_abs_val()
+    Examples matching the assertions below:
+
+    >>> abs_val(0)
+    0
+    >>> abs_val(34)
+    34
+    >>> abs_val(-100000000000)
+    100000000000
+    >>> values = [-3, -1, 2, -11]
+    >>> abs_max(values)
+    -11
+    >>> abs_max_sort(values)
+    -11
+    >>> abs_min(values)
+    -1
     """
     assert abs_val(0) == 0
     assert abs_val(34) == 34
@@ -83,12 +97,3 @@ def test_abs_val() -> None:
     assert abs_max(a) == -11
     assert abs_max_sort(a) == -11
     assert abs_min(a) == -1
-
-
-if __name__ == "__main__":
-    import doctest
-
-    doctest.testmod()
-
-    test_abs_val()
-    print(abs_val(-34))  # --> 34
