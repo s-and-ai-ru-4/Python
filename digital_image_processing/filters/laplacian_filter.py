@@ -23,10 +23,22 @@ def my_laplacian(src: np.ndarray, ksize: int) -> np.ndarray:
     :param ksize: the size of the kernel used to compute the Laplacian filter,
                   which can be 1, 3, 5, or 7.
 
+    The result is a float64 array. The examples use a small array and do not
+    require image files.
+
     >>> my_laplacian(src=np.array([]), ksize=0)
     Traceback (most recent call last):
         ...
     ValueError: ksize must be in (1, 3, 5, 7)
+    >>> src = np.array([[0, 1, 2], [3, 4, 5], [6, 7, 8]], dtype=np.uint8)
+    >>> my_laplacian(src, 1).tolist()
+    [[0.0, 2.0, 0.0], [6.0, 8.0, 6.0], [0.0, 2.0, 0.0]]
+    >>> my_laplacian(src, 3).tolist()
+    [[0.0, -2.0, 0.0], [-6.0, -8.0, -6.0], [0.0, -2.0, 0.0]]
+    >>> my_laplacian(src, 5).tolist()
+    [[48.0, 36.0, 24.0], [12.0, 0.0, -12.0], [-24.0, -36.0, -48.0]]
+    >>> my_laplacian(src, 7).tolist()
+    [[-128.0, -182.0, -128.0], [-290.0, -344.0, -290.0], [-128.0, -182.0, -128.0]]
     """
     kernels = {
         1: np.array([[0, -1, 0], [-1, 4, -1], [0, -1, 0]]),
