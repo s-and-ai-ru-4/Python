@@ -1,4 +1,27 @@
 #!/usr/bin/env python3
+"""A randomized meldable min-heap with expected logarithmic operations.
+
+The heap stores the smallest value at each subtree root. To merge two heaps,
+keep the smaller root, randomly choose which of its child subtrees to merge
+with the other heap, and recurse. The random child choice preserves the heap
+order while giving logarithmic expected height; an individual merge can still
+take linear time in the worst case. Inserting a value merges a singleton heap,
+and popping the minimum merges the root's two children.
+
+Reference: https://en.wikipedia.org/wiki/Randomized_meldable_heap
+
+Build a heap from 1,000 seeded random values, then verify that popping them
+returns the same values in sorted order:
+
+>>> generator = random.Random(2026)
+>>> values = [generator.randrange(10_000) for _ in range(1_000)]
+>>> heap = RandomizedHeap()
+>>> for value in values:
+...     heap.insert(value)
+>>> popped_values = [heap.pop() for _ in range(len(values))]
+>>> popped_values == sorted(values)
+True
+"""
 
 from __future__ import annotations
 
