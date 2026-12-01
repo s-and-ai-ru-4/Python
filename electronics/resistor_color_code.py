@@ -59,7 +59,9 @@ Sources :
     https://byjus.com/physics/resistor-colour-codes/
 """
 
-valid_colors: list = [
+from collections.abc import Collection, Mapping
+
+valid_colors: list[str] = [
     "Black",
     "Brown",
     "Red",
@@ -135,7 +137,47 @@ band_types: dict[int, dict[str, int]] = {
 }
 
 
-def get_significant_digits(colors: list) -> str:
+def _validate_color(
+    color: str, allowed_colors: Collection[str], band_type: str | None = None
+) -> None:
+    """Validate a color, optionally naming the resistor band in errors.
+
+    >>> _validate_color("Black", ["Black", "White"])
+    >>> _validate_color("Cyan", ["Black", "White"])
+    Traceback (most recent call last):
+      ...
+    ValueError: Cyan is not a valid color
+    >>> _validate_color("Cyan", ["Black", "White"], "multiplier band")
+    Traceback (most recent call last):
+      ...
+    ValueError: Cyan is not a valid color for multiplier band
+    """
+    if color not in allowed_colors:
+        msg = (
+            f"{color} is not a valid color"
+            if band_type is None
+            else f"{color} is not a valid color for {band_type}"
+        )
+        raise ValueError(msg)
+
+
+def _get_color_value[ColorValue: (int, float)](
+    color: str, color_values: Mapping[str, ColorValue], band_type: str
+) -> ColorValue:
+    """Validate a band color and return its associated value.
+
+    >>> _get_color_value("Gold", {"Gold": 0.1}, "multiplier band")
+    0.1
+    >>> _get_color_value("Silver", {"Gold": 0.1}, "multiplier band")
+    Traceback (most recent call last):
+      ...
+    ValueError: Silver is not a valid color for multiplier band
+    """
+    _validate_color(color, color_values, band_type)
+    return color_values[color]
+
+
+def get_significant_digits(colors: list[str]) -> str:
     """
     Function returns the digit associated with the color. Function takes a
     list containing colors as input and returns digits as string
@@ -151,11 +193,12 @@ def get_significant_digits(colors: list) -> str:
     """
     digit = ""
     for color in colors:
-        if color not in significant_figures_color_values:
-            msg = f"{color} is not a valid color for significant figure bands"
-            raise ValueError(msg)
-        digit = digit + str(significant_figures_color_values[color])
-    return str(digit)
+        digit += str(
+            _get_color_value(
+                color, significant_figures_color_values, "significant figure bands"
+            )
+        )
+    return digit
 
 
 def get_multiplier(color: str) -> float:
@@ -172,10 +215,7 @@ def get_multiplier(color: str) -> float:
     ValueError: Ivory is not a valid color for multiplier band
 
     """
-    if color not in multiplier_color_values:
-        msg = f"{color} is not a valid color for multiplier band"
-        raise ValueError(msg)
-    return multiplier_color_values[color]
+    return _get_color_value(color, multiplier_color_values, "multiplier band")
 
 
 def get_tolerance(color: str) -> float:
@@ -192,10 +232,7 @@ def get_tolerance(color: str) -> float:
     ValueError: Indigo is not a valid color for tolerance band
 
     """
-    if color not in tolerance_color_values:
-        msg = f"{color} is not a valid color for tolerance band"
-        raise ValueError(msg)
-    return tolerance_color_values[color]
+    return _get_color_value(color, tolerance_color_values, "tolerance band")
 
 
 def get_temperature_coeffecient(color: str) -> int:
@@ -212,10 +249,9 @@ def get_temperature_coeffecient(color: str) -> int:
     ValueError: Cyan is not a valid color for temperature coeffecient band
 
     """
-    if color not in temperature_coeffecient_color_values:
-        msg = f"{color} is not a valid color for temperature coeffecient band"
-        raise ValueError(msg)
-    return temperature_coeffecient_color_values[color]
+    return _get_color_value(
+        color, temperature_coeffecient_color_values, "temperature coeffecient band"
+    )
 
 
 def get_band_type_count(total_number_of_bands: int, type_of_band: str) -> int:
@@ -257,7 +293,7 @@ def get_band_type_count(total_number_of_bands: int, type_of_band: str) -> int:
     return band_types[total_number_of_bands][type_of_band]
 
 
-def check_validity(number_of_bands: int, colors: list) -> bool:
+def check_validity(number_of_bands: int, colors: list[str]) -> bool:
     """
     Function checks if the input provided is valid or not.
     Function takes number_of_bands and colors as input and returns
@@ -277,22 +313,20 @@ def check_validity(number_of_bands: int, colors: list) -> bool:
     ValueError: Cyan is not a valid color
 
     """
-    if number_of_bands >= 3 and number_of_bands <= 6:
-        if number_of_bands == len(colors):
-            for color in colors:
-                if color not in valid_colors:
-                    msg = f"{color} is not a valid color"
-                    raise ValueError(msg)
-            return True
-        else:
-            msg = f"Expecting {number_of_bands} colors, provided {len(colors)} colors"
-            raise ValueError(msg)
-    else:
+    if number_of_bands < 3 or number_of_bands > 6:
         msg = "Invalid number of bands. Resistor bands must be 3 to 6"
         raise ValueError(msg)
+    if number_of_bands != len(colors):
+        msg = f"Expecting {number_of_bands} colors, provided {len(colors)} colors"
+        raise ValueError(msg)
+    for color in colors:
+        _validate_color(color, valid_colors)
+    return True
 
 
-def calculate_resistance(number_of_bands: int, color_code_list: list) -> dict:
+def calculate_resistance(
+    number_of_bands: int, color_code_list: list[str]
+) -> dict[str, str]:
     """
     Function calculates the total resistance of the resistor using the color codes.
     Function takes number_of_bands, color_code_list as input and returns
@@ -331,41 +365,29 @@ def calculate_resistance(number_of_bands: int, color_code_list: list) -> dict:
     ValueError: Lime is not a valid color
 
     """
-    is_valid = check_validity(number_of_bands, color_code_list)
-    if is_valid:
-        number_of_significant_bands = get_band_type_count(
-            number_of_bands, "significant"
+    check_validity(number_of_bands, color_code_list)
+    number_of_significant_bands = get_band_type_count(number_of_bands, "significant")
+    significant_colors = color_code_list[:number_of_significant_bands]
+    significant_digits = int(get_significant_digits(significant_colors))
+    multiplier = get_multiplier(color_code_list[number_of_significant_bands])
+    tolerance = (
+        20
+        if number_of_bands == 3
+        else get_tolerance(color_code_list[number_of_significant_bands + 1])
+    )
+    temperature_coeffecient = (
+        0
+        if number_of_bands != 6
+        else get_temperature_coeffecient(
+            color_code_list[number_of_significant_bands + 2]
         )
-        significant_colors = color_code_list[:number_of_significant_bands]
-        significant_digits = int(get_significant_digits(significant_colors))
-        multiplier_color = color_code_list[number_of_significant_bands]
-        multiplier = get_multiplier(multiplier_color)
-        if number_of_bands == 3:
-            tolerance_color = None
-        else:
-            tolerance_color = color_code_list[number_of_significant_bands + 1]
-        tolerance = (
-            20 if tolerance_color is None else get_tolerance(str(tolerance_color))
-        )
-        if number_of_bands != 6:
-            temperature_coeffecient_color = None
-        else:
-            temperature_coeffecient_color = color_code_list[
-                number_of_significant_bands + 2
-            ]
-        temperature_coeffecient = (
-            0
-            if temperature_coeffecient_color is None
-            else get_temperature_coeffecient(str(temperature_coeffecient_color))
-        )
-        resisitance = significant_digits * multiplier
-        if temperature_coeffecient == 0:
-            answer = f"{resisitance}Ω ±{tolerance}% "
-        else:
-            answer = f"{resisitance}Ω ±{tolerance}% {temperature_coeffecient} ppm/K"
-        return {"resistance": answer}
+    )
+    resisitance = significant_digits * multiplier
+    if temperature_coeffecient == 0:
+        answer = f"{resisitance}Ω ±{tolerance}% "
     else:
-        raise ValueError("Input is invalid")
+        answer = f"{resisitance}Ω ±{tolerance}% {temperature_coeffecient} ppm/K"
+    return {"resistance": answer}
 
 
 if __name__ == "__main__":
