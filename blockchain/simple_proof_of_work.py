@@ -14,6 +14,11 @@ def proof_of_work(
     Finds a nonce such that the SHA-256 hash of the block starts with
     a specific number of zeros (difficulty).
 
+    Each leading hexadecimal zero has probability 1/16 for a uniformly
+    distributed SHA-256 digest, so difficulty ``d`` requires an expected
+    ``16**d`` hash attempts. The expected runtime is O(16**d) for a fixed-size
+    block (or O(L * 16**d) byte processing for block data of length L).
+
     >>> proof_of_work(1, "test", "abc", 1)[1].startswith("0")
     True
     >>> # Consistency check: same input must produce same output
