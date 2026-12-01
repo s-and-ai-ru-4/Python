@@ -9,7 +9,7 @@ URL: https://cs.stackexchange.com/questions/129017/greedy-algorithm-for-vertex-c
 import heapq
 
 
-def greedy_min_vertex_cover(graph: dict) -> set[int]:
+def greedy_min_vertex_cover(graph: dict[int, list[int]]) -> set[int]:
     """
     Greedy APX Algorithm for min Vertex Cover
     @input: graph (graph stored in an adjacency list where each vertex
@@ -18,7 +18,50 @@ def greedy_min_vertex_cover(graph: dict) -> set[int]:
     >>> graph = {0: [1, 3], 1: [0, 3], 2: [0, 3, 4], 3: [0, 1, 2], 4: [2, 3]}
     >>> greedy_min_vertex_cover(graph)
     {0, 1, 2, 4}
+
+    Empty graph:
+    >>> empty_graph: dict[int, list[int]] = {}
+    >>> cover = greedy_min_vertex_cover(empty_graph)
+    >>> cover == set()
+    True
+
+    Single edge (every edge has at least one endpoint in the cover):
+    >>> single_edge = {0: [1], 1: [0]}
+    >>> edges = [(u, v) for u, nbrs in single_edge.items() for v in nbrs]
+    >>> cover = greedy_min_vertex_cover(single_edge)
+    >>> all(u in cover or v in cover for u, v in edges)
+    True
+
+    Star graph (center 0 connected to leaves 1..4):
+    >>> star = {0: [1, 2, 3, 4], 1: [0], 2: [0], 3: [0], 4: [0]}
+    >>> edges = [(u, v) for u, nbrs in star.items() for v in nbrs]
+    >>> cover = greedy_min_vertex_cover(star)
+    >>> cover == {0} and all(u in cover or v in cover for u, v in edges)
+    True
+
+    Cycle graph (4-cycle):
+    >>> cycle = {0: [1, 3], 1: [0, 2], 2: [1, 3], 3: [2, 0]}
+    >>> edges = [(u, v) for u, nbrs in cycle.items() for v in nbrs]
+    >>> cover = greedy_min_vertex_cover(cycle)
+    >>> all(u in cover or v in cover for u, v in edges)
+    True
+
+    Graph with an isolated vertex:
+    >>> isolated = {0: [1], 1: [0], 2: []}
+    >>> edges = [(u, v) for u, nbrs in isolated.items() for v in nbrs]
+    >>> cover = greedy_min_vertex_cover(isolated)
+    >>> 2 not in cover and all(u in cover or v in cover for u, v in edges)
+    True
+
+    Erroneous input (non-dict):
+    >>> greedy_min_vertex_cover([0, 1])  # type: ignore[arg-type]
+    Traceback (most recent call last):
+        ...
+    TypeError: graph must be a dict
     """
+    if not isinstance(graph, dict):
+        msg = "graph must be a dict"
+        raise TypeError(msg)
     # queue used to store nodes and their rank
     queue: list[list] = []
 
