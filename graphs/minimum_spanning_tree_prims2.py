@@ -27,6 +27,16 @@ def get_parent_position(position: int) -> int:
     return (position - 1) // 2
 
 
+def _get_child_positions(position: int) -> tuple[int, int]:
+    """
+    Return the left and right child positions for a heap node.
+
+    >>> _get_child_positions(0)
+    (1, 2)
+    """
+    return (2 * position) + 1, (2 * position) + 2
+
+
 def get_child_left_position(position: int) -> int:
     """
     heap helper function get the position of the left child of the current node
@@ -34,7 +44,7 @@ def get_child_left_position(position: int) -> int:
     >>> get_child_left_position(0)
     1
     """
-    return (2 * position) + 1
+    return _get_child_positions(position)[0]
 
 
 def get_child_right_position(position: int) -> int:
@@ -44,7 +54,7 @@ def get_child_right_position(position: int) -> int:
     >>> get_child_right_position(0)
     2
     """
-    return (2 * position) + 2
+    return _get_child_positions(position)[1]
 
 
 class MinPriorityQueue[T]:
@@ -150,8 +160,7 @@ class MinPriorityQueue[T]:
         # internally only]
         curr_pos = self.position_map[elem]
         _, weight = self.heap[curr_pos]
-        child_left_position = get_child_left_position(curr_pos)
-        child_right_position = get_child_right_position(curr_pos)
+        child_left_position, child_right_position = _get_child_positions(curr_pos)
         if child_left_position < self.elements and child_right_position < self.elements:
             _, child_left_weight = self.heap[child_left_position]
             _, child_right_weight = self.heap[child_right_position]
@@ -217,6 +226,33 @@ class GraphUndirectedWeighted[T]:
         self.connections[node2][node1] = weight
 
 
+def _relax_neighbours[T](
+    graph: GraphUndirectedWeighted[T],
+    node: T,
+    dist: dict[T, int],
+    parent: dict[T, T | None],
+    priority_queue: MinPriorityQueue[T],
+) -> None:
+    """
+    Update the best known connections from `node` to its neighbours.
+
+    >>> graph = GraphUndirectedWeighted()
+    >>> graph.add_edge("a", "b", 3)
+    >>> queue = MinPriorityQueue()
+    >>> queue.push("b", maxsize)
+    >>> dist = {"a": 0, "b": maxsize}
+    >>> parent = {"a": None, "b": None}
+    >>> _relax_neighbours(graph, "a", dist, parent, queue)
+    >>> dist["b"], parent["b"], queue.heap[0][1]
+    (3, 'a', 3)
+    """
+    for neighbour in graph.connections[node]:
+        if dist[neighbour] > dist[node] + graph.connections[node][neighbour]:
+            dist[neighbour] = dist[node] + graph.connections[node][neighbour]
+            priority_queue.update_key(neighbour, dist[neighbour])
+            parent[neighbour] = node
+
+
 def prims_algo[T](
     graph: GraphUndirectedWeighted[T],
 ) -> tuple[dict[T, int], dict[T, T | None]]:
@@ -252,18 +288,10 @@ def prims_algo[T](
     # initialization
     node = priority_queue.extract_min()
     dist[node] = 0
-    for neighbour in graph.connections[node]:
-        if dist[neighbour] > dist[node] + graph.connections[node][neighbour]:
-            dist[neighbour] = dist[node] + graph.connections[node][neighbour]
-            priority_queue.update_key(neighbour, dist[neighbour])
-            parent[neighbour] = node
+    _relax_neighbours(graph, node, dist, parent, priority_queue)
 
     # running prim's algorithm
     while not priority_queue.is_empty():
         node = priority_queue.extract_min()
-        for neighbour in graph.connections[node]:
-            if dist[neighbour] > dist[node] + graph.connections[node][neighbour]:
-                dist[neighbour] = dist[node] + graph.connections[node][neighbour]
-                priority_queue.update_key(neighbour, dist[neighbour])
-                parent[neighbour] = node
+        _relax_neighbours(graph, node, dist, parent, priority_queue)
     return dist, parent
