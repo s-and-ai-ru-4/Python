@@ -21,6 +21,24 @@ def explicit_euler(
     Returns:
         np.ndarray: Solution of y for every step in x.
 
+    For dy/dx = y with y(0) = 1 on [0, 1], the exact endpoint is e. The
+    explicit Euler method has global error O(h), while the modified Euler
+    method has error O(h^2) and classical Runge-Kutta has error O(h^4).
+
+    >>> import math
+    >>> from maths.euler_modified import euler_modified
+    >>> from maths.numerical_analysis.runge_kutta import runge_kutta
+    >>> def growth(x, y):
+    ...     return y
+    >>> h = 0.1
+    >>> errors = [
+    ...     abs(float(explicit_euler(growth, 1.0, 0.0, h, 1.0)[-1]) - math.e),
+    ...     abs(float(euler_modified(growth, 1.0, 0.0, h, 1.0)[-1]) - math.e),
+    ...     abs(float(runge_kutta(growth, 1.0, 0.0, h, 1.0)[-1]) - math.e),
+    ... ]
+    >>> errors[0] > errors[1] > errors[2]
+    True
+
     >>> # the exact solution is math.exp(x)
     >>> def f(x, y):
     ...     return y
