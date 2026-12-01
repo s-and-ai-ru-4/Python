@@ -1,7 +1,24 @@
 """
-An implementation of the ear clipping method for triangulating a simple polygon.
+Ear-clipping triangulation decomposes any simple polygon of n vertices into
+n - 2 non-overlapping triangles by repeatedly finding and removing ("clipping")
+valid "ears". A vertex v_i forms an ear with its neighbors (v_{i-1}, v_{i+1})
+when the interior angle at v_i is convex and no other polygon vertex lies
+inside the triangle (v_{i-1}, v_i, v_{i+1}). By Meisters' Two-Ears Theorem,
+every simple polygon with at least four vertices has at least two ears, so
+the algorithm is guaranteed to terminate in O(n^2) time and O(n) space.
 
-Wikipedia : https://en.wikipedia.org/wiki/Polygon_triangulation
+References:
+- Wikipedia: https://en.wikipedia.org/wiki/Polygon_triangulation
+- David Eberly, Triangulation by Ear Clipping:
+  https://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf
+
+Worked example on a 5-vertex concave polygon (expects 5 - 2 = 3 triangles):
+>>> concave_polygon = [(0, 0), (4, 0), (4, 2), (2, 1), (0, 2)]
+>>> triangles = triangulate_polygon(concave_polygon)
+>>> len(triangles) == len(concave_polygon) - 2
+True
+>>> triangles
+[[(4, 0), (4, 2), (2, 1)], [(0, 0), (4, 0), (2, 1)], [(0, 2), (0, 0), (2, 1)]]
 """
 
 
