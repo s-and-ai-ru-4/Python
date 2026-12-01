@@ -16,7 +16,22 @@ class Burkes:
         * This implementation get RGB image and converts it to greyscale in runtime.
     """
 
-    def __init__(self, input_img, threshold: int) -> None:
+    def __init__(self, input_img: np.ndarray, threshold: int) -> None:
+        """
+        Initialize Burkes dithering with an RGB image array and threshold.
+
+        >>> img = np.zeros((2, 2, 3), dtype=np.uint8)
+        >>> Burkes(img, 128).threshold
+        128
+        >>> Burkes(img, 0)
+        Traceback (most recent call last):
+            ...
+        ValueError: Factor value should be from 0 to 255
+        >>> Burkes(img, 255)
+        Traceback (most recent call last):
+            ...
+        ValueError: Factor value should be from 0 to 255
+        """
         self.min_threshold = 0
         # max greyscale value for #FFFFFF
         self.max_threshold = int(self.get_greyscale(255, 255, 255))
@@ -54,6 +69,21 @@ class Burkes:
         return 0.114 * blue + 0.587 * green + 0.299 * red
 
     def process(self) -> None:
+        """
+        Apply Burkes dithering in-place to populate ``self.output_img``.
+
+        >>> img = np.array(
+        ...     [
+        ...         [[0, 0, 0], [255, 255, 255]],
+        ...         [[100, 100, 100], [200, 200, 200]],
+        ...     ],
+        ...     dtype=np.uint8,
+        ... )
+        >>> burkes = Burkes(img, 128)
+        >>> burkes.process()
+        >>> burkes.output_img.tolist()
+        [[[0, 0, 0], [255, 255, 255]], [[0, 0, 0], [255, 255, 255]]]
+        """
         for y in range(self.height):
             for x in range(self.width):
                 greyscale = int(self.get_greyscale(*self.input_img[y][x]))
