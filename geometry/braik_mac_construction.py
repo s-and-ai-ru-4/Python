@@ -1,5 +1,5 @@
-"""
-braikenridge_maclaurin_construction
+"""Braikenridge-Maclaurin construction for conic sections.
+
 https://mathworld.wolfram.com/ConicSection.html
 5 Points define a conic section on a 2D normal orthogonal plane using this technique.
 """
@@ -13,10 +13,9 @@ from numpy import array, linalg
 
 @dataclass
 class Point:
-    """
-    A point defined by 2 floats representing a length on a normalized
-    orthogonal coordinate system
-    default coordinate is the origin
+    """A point defined by 2 floats on a normalized orthogonal coordinate system.
+
+    Default coordinate is the origin.
 
     >>> Point(-1.0, 0.0)
     Point(x=-1.0, y=0.0)
@@ -27,16 +26,16 @@ class Point:
 
     def __post_init__(self) -> None:
         if not isinstance(self.x, (int, float)):
-            raise TypeError("x must be an int or float numeric value")
+            msg = "x must be an int or float numeric value"
+            raise TypeError(msg)
         if not isinstance(self.y, (int, float)):
-            raise TypeError("y must be an int or float numeric value")
+            msg = "y must be an int or float numeric value"
+            raise TypeError(msg)
 
 
 @dataclass
 class BraikMac:
-    """
-    Given a list of 5 points, determine the corresponding
-    conic section equation and provide it to the user
+    """Determine the conic section equation from a list of 5 points.
 
     | x**2   xy  y**2  x  y  1 |
     | x1**2 x1y1 y1**2 x1 y1 1 |
@@ -61,13 +60,16 @@ class BraikMac:
         n = 0
         for p in self.p_list:
             if not isinstance(p, Point):
-                raise TypeError("Array must be point objects.")
+                msg = "Array must be point objects."
+                raise TypeError(msg)
             n += 1
         if n != 5:
-            raise TypeError("Array must be 5 point objects.")
+            msg = "Array must be 5 point objects."
+            raise TypeError(msg)
 
     @property
     def generate(self) -> str:
+        """Compute and format the conic section equation as a string."""
         x1 = self.p_list[0].x
         y1 = self.p_list[0].y
         x2 = self.p_list[1].x
