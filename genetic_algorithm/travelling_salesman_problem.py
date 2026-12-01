@@ -58,6 +58,31 @@ def main(
     Traceback (most recent call last):
       ...
     IndexError: list assignment index out of range
+
+        One seeded generation on four cities keeps the operator results reproducible:
+
+        >>> import random
+        >>> random.seed(23)
+        >>> small_cities = {0: [0, 0], 1: [0, 3], 2: [4, 3], 3: [4, 0]}
+        >>> population, small_city_list = init(small_cities, 4)
+        >>> fitness_values, _, _ = fitness(
+        ...     small_cities, population, [], float("inf")
+        ... )
+        >>> [round(value, 6) for value in fitness_values]
+        [0.055556, 0.071429, 0.0625, 0.055556]
+        >>> population = chose_rws(fitness_values, population, 4)
+        >>> population
+        [[0, 3, 2, 1, 0], [0, 2, 1, 3, 0], [0, 3, 2, 1, 0], [0, 2, 1, 3, 0]]
+        >>> for index in range(2):
+        ...     population[index], population[index + 2] = crossing(
+        ...         population[index], population[index + 2], 0.8, small_city_list
+        ...     )
+        >>> population
+        [[0, 3, 2, 1, 0], [0, 2, 1, 3, 0], [0, 3, 2, 1, 0], [0, 2, 1, 3, 0]]
+        >>> for index in range(4):
+        ...     population[index] = mutate(population[index], 0.5)
+        >>> population
+        [[0, 3, 2, 1, 0], [0, 3, 1, 2, 0], [0, 1, 2, 3, 0], [0, 2, 3, 1, 0]]
     """
     best_path: list[int] = []
     best_distance = float("inf")
